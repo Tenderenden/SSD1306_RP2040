@@ -1,7 +1,7 @@
 #include "ssd1306.h"
 #include <stdlib.h>
 #include <string.h>
-#include "fonts/fonts.h"
+#include "fonts.h"
 
 static uint8_t ssd1306_cfg_cmds[] = {
     SSD1306_SET_DISPLAY_OFF_CMD,
