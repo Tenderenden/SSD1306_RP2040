@@ -4,6 +4,7 @@
 #include "fonts.h"
 
 static uint8_t ssd1306_cfg_cmds[] = {
+    SSD1306_STREAM_CMD,
     SSD1306_SET_DISPLAY_OFF_CMD,
     SSD1306_SET_DISPLAY_CLK_DIVIDE_FREQ_CMD, SSD1306_CLK_FREQ_VAL,
     SSD1306_SET_MULTIPLEX_RATIO_CMD, SSD1306_MUX_RATIO_32,
@@ -20,7 +21,9 @@ static uint8_t ssd1306_cfg_cmds[] = {
     SSD1306_DISPLAY_ON_RAM_CMD
     };
 
-static uint8_t screen_data_buffer[SSD1306_DATA_BUF_SIZE];
+static uint8_t ssd1306_tx_buffer[1U + SSD1306_DATA_BUF_SIZE];
+
+static uint8_t* const screen_data_buffer = &ssd1306_tx_buffer[1U];
 
 /* Private functions */
 static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_addr_mode_t mode, uint8_t col_start, uint8_t col_stop, uint8_t page_start, uint8_t page_stop);
@@ -28,7 +31,7 @@ static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_addr_mode_t mode, uint
 ssd1306_status_t ssd1306_init(void) {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
     i2c_hal_init(); //TODO: Think how to verify if this init went well. Especially i2c_init from sdk
-    ret_val = i2c_hal_write(I2C_CMD_STREAM_TYPE, SSD1306_ADDR, ssd1306_cfg_cmds, count_of(ssd1306_cfg_cmds));
+    ret_val = i2c_hal_write(SSD1306_ADDR, ssd1306_cfg_cmds, count_of(ssd1306_cfg_cmds));
     if(ret_val != count_of(ssd1306_cfg_cmds)) {
         return SSD1306_I2C_INIT_ERR;
     }
@@ -46,7 +49,8 @@ ssd1306_status_t ssd1306_init(void) {
 ssd1306_status_t ssd1306_update(void)
 {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
-    ret_val = i2c_hal_write(I2C_DATA_STREAM_TYPE, SSD1306_ADDR, screen_data_buffer, SSD1306_DATA_BUF_SIZE);
+    ssd1306_tx_buffer[0] = SSD1306_STREAM_DATA;
+    ret_val = i2c_hal_write(SSD1306_ADDR, ssd1306_tx_buffer, (1+SSD1306_DATA_BUF_SIZE));
     return ret_val;
 }
 
@@ -59,6 +63,7 @@ static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_addr_mode_t mode, uint
 {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
     uint8_t cmds[] = {
+        SSD1306_STREAM_CMD,
         SSD1306_ADDRSET_MEMORY_ADDRESSING_MODE_CMD, 
         mode, 
         SSD1306_SET_COLUMN_ADDRESS_CMD,
@@ -69,7 +74,7 @@ static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_addr_mode_t mode, uint
         page_stop
     };
 
-    ret_val = i2c_hal_write(I2C_CMD_STREAM_TYPE,SSD1306_ADDR, cmds, 8);
+    ret_val = i2c_hal_write(SSD1306_ADDR, cmds, count_of(cmds));
     if (SSD1306_NO_ERR != ret_val){
         return ret_val;
     }
