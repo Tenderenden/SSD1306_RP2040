@@ -2,6 +2,7 @@
 #include <hardware/gpio.h>
 #include <hardware/uart.h>
 #include <pico/stdio.h>
+#include "i2c_hal.h"
 #include <stdio.h>
 #include "ssd1306.h"
 
@@ -72,8 +73,8 @@ int main() {
     hard_assert(rc == PICO_OK);
     stdio_init_all();
     printf("Starting_program\n");
-
-    rc = ssd1306_init();
+    rc = i2c_hal_init();
+    rc = ssd1306_init(i2c_hal_write);
     if (SSD1306_NO_ERR == rc) {
         printf("SSD1306 init successful\n");
     }

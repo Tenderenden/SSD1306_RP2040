@@ -2,7 +2,6 @@
 #define SSD1306_H
 
 #include <pico/types.h>
-#include "i2c_hal.h"
 
 #define SSD1306_ADDR (0x3CU)
 #define SSD1306_WIDTH (128U)
@@ -71,7 +70,7 @@ typedef enum
 } ssd1306_status_t;
 
 /* Public functions */
-ssd1306_status_t ssd1306_init(void);
+ssd1306_status_t ssd1306_init(uint (*i2c_f)(uint8_t, uint8_t*, uint32_t));
 ssd1306_status_t ssd1306_update(void);
 void ssd1306_set_pixel(uint8_t x, uint8_t y, bool pixel_on);
 void ssd1306_clear_buff(void);
