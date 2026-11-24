@@ -69,6 +69,14 @@ typedef enum
 
 } ssd1306_status_t;
 
+typedef struct
+{
+    uint8_t address;
+    uint8_t tx_buffer[1U + SSD1306_DATA_BUF_SIZE];
+    uint8_t* screen_data_buffer;
+    uint (*i2c_tx_handler)(uint8_t, uint8_t*, uint32_t);
+} ssd1306_config_t;
+
 /* Public functions */
 ssd1306_status_t ssd1306_init(uint (*i2c_f)(uint8_t, uint8_t*, uint32_t));
 ssd1306_status_t ssd1306_update(void);

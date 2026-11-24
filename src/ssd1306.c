@@ -22,12 +22,7 @@ static uint8_t ssd1306_cfg_cmds[] = {
     SSD1306_DISPLAY_ON_RAM_CMD
 };
 
-/* TX data buffer with first index for control byte */
-static uint8_t ssd1306_tx_buffer[1U + SSD1306_DATA_BUF_SIZE];
-/* Actual screen data */
-static uint8_t* const screen_data_buffer = &ssd1306_tx_buffer[1U];
-
-uint (*i2c_write_handler)(uint8_t, uint8_t*, uint32_t);
+ssd1306_config_t ssd1306_cfg;
 
 /* Private functions */
 static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_addr_mode_t mode, uint8_t col_start, uint8_t col_stop, uint8_t page_start, uint8_t page_stop);
@@ -35,8 +30,12 @@ static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_addr_mode_t mode, uint
 /* Public functions */
 ssd1306_status_t ssd1306_init(uint (*i2c_f)(uint8_t, uint8_t*, uint32_t)) {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
-    i2c_write_handler = i2c_f;
-    ret_val = i2c_write_handler(SSD1306_ADDR, ssd1306_cfg_cmds, sizeof(ssd1306_cfg_cmds)/sizeof(ssd1306_cfg_cmds[0]));
+
+    ssd1306_cfg.address = SSD1306_ADDR;
+    ssd1306_cfg.screen_data_buffer = &ssd1306_cfg.tx_buffer[1U];
+    ssd1306_cfg.i2c_tx_handler = i2c_f;
+
+    ret_val = ssd1306_cfg.i2c_tx_handler(ssd1306_cfg.address, ssd1306_cfg_cmds, sizeof(ssd1306_cfg_cmds)/sizeof(ssd1306_cfg_cmds[0]));
     if(ret_val != sizeof(ssd1306_cfg_cmds)/sizeof(ssd1306_cfg_cmds[0])) {
         return SSD1306_I2C_INIT_ERR;
     }
@@ -54,14 +53,14 @@ ssd1306_status_t ssd1306_init(uint (*i2c_f)(uint8_t, uint8_t*, uint32_t)) {
 ssd1306_status_t ssd1306_update(void)
 {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
-    ssd1306_tx_buffer[0] = SSD1306_STREAM_DATA;
-    ret_val = i2c_write_handler(SSD1306_ADDR, ssd1306_tx_buffer, (1+SSD1306_DATA_BUF_SIZE));
+    ssd1306_cfg.tx_buffer[0] = SSD1306_STREAM_DATA;
+    ret_val = ssd1306_cfg.i2c_tx_handler(ssd1306_cfg.address, ssd1306_cfg.tx_buffer, (1+SSD1306_DATA_BUF_SIZE));
     return ret_val;
 }
 
 void ssd1306_fill_buff(uint8_t val)
 {
-    memset(screen_data_buffer, val, SSD1306_DATA_BUF_SIZE);
+    memset(ssd1306_cfg.screen_data_buffer, val, SSD1306_DATA_BUF_SIZE);
 }
 
 static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_addr_mode_t mode, uint8_t col_start, uint8_t col_stop, uint8_t page_start, uint8_t page_stop)
@@ -79,7 +78,7 @@ static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_addr_mode_t mode, uint
         page_stop
     };
 
-    ret_val = i2c_write_handler(SSD1306_ADDR, cmds, sizeof(cmds)/sizeof(cmds[0]));
+    ret_val = ssd1306_cfg.i2c_tx_handler(ssd1306_cfg.address, cmds, sizeof(cmds)/sizeof(cmds[0]));
     if (SSD1306_NO_ERR != ret_val){
         return ret_val;
     }
@@ -96,9 +95,9 @@ void ssd1306_set_pixel(uint8_t x, uint8_t y, bool pixel_on)
     uint16_t index =(page * SSD1306_WIDTH) + x;
 
     if (pixel_on) {
-        screen_data_buffer[index] |= (1 << bit);
+        ssd1306_cfg.screen_data_buffer[index] |= (1 << bit);
     } else {
-        screen_data_buffer[index] &= ~(1 << bit);
+        ssd1306_cfg.screen_data_buffer[index] &= ~(1 << bit);
     }
 }
 
@@ -108,7 +107,7 @@ bool ssd1306_get_pixel(uint8_t x, uint8_t y)
     bool ret_val;
     uint8_t page = y / 8;
     uint16_t index = (page * SSD1306_WIDTH) + x;
-    ret_val = (bool)((screen_data_buffer[index]) & (1 << (y % 8)));
+    ret_val = (bool)((ssd1306_cfg.screen_data_buffer[index]) & (1 << (y % 8)));
     return ret_val;
 }
 
