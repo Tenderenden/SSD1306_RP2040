@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 #include <pico/types.h>
-#include "hardware/i2c.h"
+#include <hardware/i2c.h>
 #include <hardware/gpio.h>
 
 #define I2C_SDA_PIN (4U)

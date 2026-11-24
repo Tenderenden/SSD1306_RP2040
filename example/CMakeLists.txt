@@ -1,11 +1,13 @@
 add_executable(oled_driver
     main.c
+    i2c_hal.c
     )
 
 # pull in common dependencies
 target_link_libraries(oled_driver 
     pico_stdlib
     ssd1306_lib
+    hardware_i2c
 )
 
 # pico_enable_stdio_usb(main 1)

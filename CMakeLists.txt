@@ -31,11 +31,10 @@ project(ssd1306_lib C CXX ASM)
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
-add_library(ssd1306_lib src/ssd1306.c src/i2c_hal.c)
+add_library(ssd1306_lib src/ssd1306.c)
 target_include_directories(ssd1306_lib PUBLIC include)
 target_link_libraries(ssd1306_lib
     pico_stdlib
-    hardware_i2c
 )
 
 option(BUILD_EXAMPLES "Build example executables" ON)
