@@ -1,7 +1,8 @@
 #ifndef SSD1306_H
 #define SSD1306_H
 
-#include <pico/types.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 #define SSD1306_ADDR (0x3CU)
 #define SSD1306_WIDTH (128U)
@@ -74,11 +75,11 @@ typedef struct
     uint8_t address;
     uint8_t tx_buffer[1U + SSD1306_DATA_BUF_SIZE];
     uint8_t* screen_data_buffer;
-    uint (*i2c_tx_handler)(uint8_t, uint8_t*, uint32_t);
+    unsigned int(*i2c_tx_handler)(uint8_t, uint8_t*, uint32_t);
 } ssd1306_config_t;
 
 /* Public functions */
-ssd1306_status_t ssd1306_init(uint (*i2c_f)(uint8_t, uint8_t*, uint32_t));
+ssd1306_status_t ssd1306_init(unsigned int (*i2c_f)(uint8_t, uint8_t*, uint32_t));
 ssd1306_status_t ssd1306_update(void);
 void ssd1306_set_pixel(uint8_t x, uint8_t y, bool pixel_on);
 void ssd1306_clear_buff(void);

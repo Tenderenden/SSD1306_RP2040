@@ -28,7 +28,7 @@ ssd1306_config_t ssd1306_cfg;
 static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_addr_mode_t mode, uint8_t col_start, uint8_t col_stop, uint8_t page_start, uint8_t page_stop);
 
 /* Public functions */
-ssd1306_status_t ssd1306_init(uint (*i2c_f)(uint8_t, uint8_t*, uint32_t)) {
+ssd1306_status_t ssd1306_init(unsigned int (*i2c_f)(uint8_t, uint8_t*, uint32_t)) {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
 
     ssd1306_cfg.address = SSD1306_ADDR;
