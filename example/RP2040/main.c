@@ -31,6 +31,7 @@ void pico_set_led(bool led_on) {
 void get_input(void)
 {
     int x=0, y=0, is_on=0;
+    uint8_t pixel_state =0;
     static uint8_t index = 0;
     while(uart_is_readable(uart0)){
         input_buffer[index++] = uart_getc(uart0);
@@ -48,8 +49,8 @@ void get_input(void)
             case 'g':
                 //get pixel value cmd "p x y"
                 sscanf(input_buffer+2, "%d %d", &x, &y);
-                is_on = ssd1306_get_pixel(&test_ssd1306, x, y);
-                printf("(%d, %d) has state:%d\n", x, y, is_on);
+                ssd1306_get_pixel(&test_ssd1306, x, y, &pixel_state);
+                printf("(%d, %d) has state:%d\n", x, y, pixel_state);
                 break;
             case 'l':
                 //draw line
@@ -87,14 +88,12 @@ int main() {
     printf("Main loop start\n");
     uint8_t iterator = 0;
     bool pixel_val = false;
+    ssd1306_write_string(&test_ssd1306, 0, 0, "Test line");
+    ssd1306_write_string(&test_ssd1306, 0, 8, "Second line of text is here");
+    ssd1306_write_string(&test_ssd1306, 0, 16, "Third line of text as well");
+    ssd1306_write_string(&test_ssd1306, 0, 24, "Last line");
     while (true) {
         get_input();
-        // pixel_val = ~(ssd1306_get_pixel(iterator, iterator));
-        // ssd1306_set_pixel(iterator, iterator, pixel_val);
-        ssd1306_write_string(&test_ssd1306, 0, 0, "Test line");
-        ssd1306_write_string(&test_ssd1306, 0, 8, "Second line of text is here");
-        ssd1306_write_string(&test_ssd1306, 0, 16, "Third line of text as well");
-        ssd1306_write_string(&test_ssd1306, 0, 24, "Last line");
 
         ssd1306_update(&test_ssd1306);
         pico_set_led(true);

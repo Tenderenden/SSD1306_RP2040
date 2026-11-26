@@ -55,9 +55,10 @@ ssd1306_status_t ssd1306_update(ssd1306_config_t* cfg)
     return ret_val;
 }
 
-void ssd1306_fill_buff(ssd1306_config_t* cfg, uint8_t val)
+ssd1306_status_t ssd1306_fill_buff(ssd1306_config_t* cfg, uint8_t val)
 {
     memset(cfg->screen_data_buffer, val, SSD1306_DATA_BUF_SIZE);
+    return SSD1306_NO_ERR;
 }
 
 static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_config_t* cfg, ssd1306_addr_mode_t mode, uint8_t col_start, uint8_t col_stop, uint8_t page_start, uint8_t page_stop)
@@ -82,33 +83,33 @@ static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_config_t* cfg, ssd1306
     return SSD1306_NO_ERR;
 }
 
-void ssd1306_set_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, bool pixel_on)
+ssd1306_status_t ssd1306_set_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t pixel_state)
 {
-    if (x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT) return;
+    if (x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT) return SSD1306_INV_PARAM_ERR;
 
     uint8_t page = y / 8;
     uint8_t bit = y % 8;
     
     uint16_t index =(page * SSD1306_WIDTH) + x;
 
-    if (pixel_on) {
+    if (pixel_state > 0) {
         cfg->screen_data_buffer[index] |= (1 << bit);
     } else {
         cfg->screen_data_buffer[index] &= ~(1 << bit);
     }
+    return SSD1306_NO_ERR;
 }
 
-bool ssd1306_get_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y)
+ssd1306_status_t ssd1306_get_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t* pixel_state)
 {
-    if (x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT) return false;
-    bool ret_val;
+    if (x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT) return SSD1306_INV_PARAM_ERR;
     uint8_t page = y / 8;
     uint16_t index = (page * SSD1306_WIDTH) + x;
-    ret_val = (bool)((cfg->screen_data_buffer[index]) & (1 << (y % 8)));
-    return ret_val;
+    *pixel_state = (bool)((cfg->screen_data_buffer[index]) & (1 << (y % 8)));
+    return SSD1306_NO_ERR;
 }
 
-void ssd1306_line(ssd1306_config_t* cfg, uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1)
+ssd1306_status_t ssd1306_line(ssd1306_config_t* cfg, uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1)
 {
     /* source: https://zingl.github.io/bresenham.html */
     int dx = abs((int)x1-(int)x0);
@@ -147,9 +148,10 @@ ssd1306_status_t ssd1306_v_line(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uin
     return SSD1306_NO_ERR;
 }
 
-void ssd1306_clear_buff(ssd1306_config_t* cfg)
+ssd1306_status_t ssd1306_clear_buff(ssd1306_config_t* cfg)
 {
     ssd1306_fill_buff(cfg, 0x00);
+    return  SSD1306_NO_ERR;
 }
 
 ssd1306_status_t ssd1306_write_char(ssd1306_config_t* cfg, uint8_t x, uint8_t y, unsigned char input)

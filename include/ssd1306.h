@@ -81,11 +81,11 @@ typedef struct
 /* Public functions */
 ssd1306_status_t ssd1306_init(ssd1306_config_t* cfg, unsigned int (*i2c_f)(uint8_t, uint8_t*, uint32_t));
 ssd1306_status_t ssd1306_update(ssd1306_config_t* cfg);
-void ssd1306_set_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, bool pixel_on);
-void ssd1306_clear_buff(ssd1306_config_t* cfg);
-void ssd1306_fill_buff(ssd1306_config_t* cfg, uint8_t val);
-bool ssd1306_get_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y);
-void ssd1306_line(ssd1306_config_t* cfg, uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1);
+ssd1306_status_t ssd1306_set_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t pixel_state);
+ssd1306_status_t ssd1306_clear_buff(ssd1306_config_t* cfg);
+ssd1306_status_t ssd1306_fill_buff(ssd1306_config_t* cfg, uint8_t val);
+ssd1306_status_t ssd1306_get_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t* pixel_state);
+ssd1306_status_t ssd1306_line(ssd1306_config_t* cfg, uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1);
 ssd1306_status_t ssd1306_h_line(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t length);
 ssd1306_status_t ssd1306_v_line(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t length);
 ssd1306_status_t ssd1306_write_char(ssd1306_config_t* cfg, uint8_t x, uint8_t y, unsigned char input);
