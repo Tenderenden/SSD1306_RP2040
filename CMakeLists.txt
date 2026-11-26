@@ -39,5 +39,5 @@ target_link_libraries(ssd1306_lib
 
 option(BUILD_EXAMPLES "Build example executables" ON)
 if(BUILD_EXAMPLES)
-    add_subdirectory(example)
+    add_subdirectory(example/RP2040)
 endif()
