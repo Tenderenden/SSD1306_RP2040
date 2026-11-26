@@ -15,6 +15,8 @@
 #define INPUT_BUFF_LEN 10
 char input_buffer[INPUT_BUFF_LEN];
 
+ssd1306_config_t test_ssd1306;
+
 int pico_led_init(void) {
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
@@ -41,12 +43,12 @@ void get_input(void)
                 //set pixel cmd "p x y"
                 sscanf(input_buffer+2, "%d %d %d", &x, &y, &is_on);
                 printf("PXL (%d,%d) state: %d\n", x, y, is_on);
-                ssd1306_set_pixel(x, y, is_on);
+                ssd1306_set_pixel(&test_ssd1306, x, y, is_on);
                 break;
             case 'g':
                 //get pixel value cmd "p x y"
                 sscanf(input_buffer+2, "%d %d", &x, &y);
-                is_on = ssd1306_get_pixel(x, y);
+                is_on = ssd1306_get_pixel(&test_ssd1306, x, y);
                 printf("(%d, %d) has state:%d\n", x, y, is_on);
                 break;
             case 'l':
@@ -54,7 +56,7 @@ void get_input(void)
                 break;
             case 'c':
                 //clear screen cmd
-                ssd1306_fill_buff(0x00);
+                ssd1306_fill_buff(&test_ssd1306,0x00);
                 break;
             default:
                 printf("UNN CMD: %c\n", input_buffer[0]);
@@ -74,14 +76,14 @@ int main() {
     stdio_init_all();
     printf("Starting_program\n");
     rc = i2c_hal_init();
-    rc = ssd1306_init(i2c_hal_write);
+    rc = ssd1306_init(&test_ssd1306, i2c_hal_write);
     if (SSD1306_NO_ERR == rc) {
         printf("SSD1306 init successful\n");
     }
     else {
         printf("SSD1306 Init err: %d\n", rc);
     }
-    ssd1306_update();
+    ssd1306_update(&test_ssd1306);
     printf("Main loop start\n");
     uint8_t iterator = 0;
     bool pixel_val = false;
@@ -89,12 +91,12 @@ int main() {
         get_input();
         // pixel_val = ~(ssd1306_get_pixel(iterator, iterator));
         // ssd1306_set_pixel(iterator, iterator, pixel_val);
-        ssd1306_write_string(0, 0, "Test line");
-        ssd1306_write_string(0, 8, "Second line of text is here");
-        ssd1306_write_string(0, 16, "Third line of text as well");
-        ssd1306_write_string(0, 24, "Last line");
+        ssd1306_write_string(&test_ssd1306, 0, 0, "Test line");
+        ssd1306_write_string(&test_ssd1306, 0, 8, "Second line of text is here");
+        ssd1306_write_string(&test_ssd1306, 0, 16, "Third line of text as well");
+        ssd1306_write_string(&test_ssd1306, 0, 24, "Last line");
 
-        ssd1306_update();
+        ssd1306_update(&test_ssd1306);
         pico_set_led(true);
         sleep_ms(LED_DELAY_MS);
         pico_set_led(false);
