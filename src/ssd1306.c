@@ -3,6 +3,10 @@
 #include <string.h>
 #include "fonts.h"
 
+/**
+ * @brief Array with configuration values
+ * 
+ */
 static uint8_t ssd1306_cfg_cmds[] = {
     SSD1306_STREAM_CMD,
     SSD1306_SET_DISPLAY_OFF_CMD,
@@ -21,9 +25,18 @@ static uint8_t ssd1306_cfg_cmds[] = {
     SSD1306_DISPLAY_ON_RAM_CMD
 };
 
-/* Private functions */
 static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_config_t* cfg, ssd1306_addr_mode_t mode, uint8_t col_start, uint8_t col_stop, uint8_t page_start, uint8_t page_stop);
 
+ 
+/**
+ * @brief Initialize SSD1306 driver
+ * Set configuration structure cfg with address of screen, setup pointer to data buffer and pass i2c tx handler.
+ * Then send `ssd1306_cfg_cmds` configuration array, set memory addressing mode to horizontal and clear screen.
+ * 
+ * @param cfg Configuration structure to selected screen
+ * @param tx_handler Function pointer for i2c data transmission
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_init(ssd1306_config_t* cfg, i2c_tx_t tx_handler) 
 {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
@@ -47,6 +60,13 @@ ssd1306_status_t ssd1306_init(ssd1306_config_t* cfg, i2c_tx_t tx_handler)
     return ret_val;
 }
 
+/**
+ * @brief Update screen
+ * Update screen by starting I2C transmission with buffer passed in cfg structure.
+ * 
+ * @param cfg Structure with buffer used for update
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_update(ssd1306_config_t* cfg)
 {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
@@ -55,12 +75,30 @@ ssd1306_status_t ssd1306_update(ssd1306_config_t* cfg)
     return ret_val;
 }
 
+/**
+ * @brief Fill buffer with value
+ * 
+ * @param cfg Pointer to structure with destination buffer
+ * @param val Value to fill with
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_fill_buff(ssd1306_config_t* cfg, uint8_t val)
 {
     memset(cfg->screen_data_buffer, val, SSD1306_DATA_BUF_SIZE);
     return SSD1306_NO_ERR;
 }
 
+/**
+ * @brief Change address mode of the screen
+ * 
+ * @param cfg Pointer to structure with destination buffer
+ * @param mode Chosen enum with either horizontal, vertical or page mode
+ * @param col_start Column start
+ * @param col_stop End column
+ * @param page_start Page start
+ * @param page_stop End page
+ * @return ssd1306_status_t 
+ */
 static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_config_t* cfg, ssd1306_addr_mode_t mode, uint8_t col_start, uint8_t col_stop, uint8_t page_start, uint8_t page_stop)
 {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
@@ -83,6 +121,15 @@ static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_config_t* cfg, ssd1306
     return SSD1306_NO_ERR;
 }
 
+/**
+ * @brief Set pixel in buffer
+ * 
+ * @param cfg Pointer to structure with destination buffer
+ * @param x Selected pixel x coordinate
+ * @param y Selected pixel y coordinate
+ * @param pixel_state On/off value for pixel. 0 -off, 0> -on
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_set_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t pixel_state)
 {
     if (x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT) return SSD1306_INV_PARAM_ERR;
@@ -100,6 +147,15 @@ ssd1306_status_t ssd1306_set_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, 
     return SSD1306_NO_ERR;
 }
 
+/**
+ * @brief Get selected pixel state from buffer
+ * 
+ * @param cfg Pointer to structure with destination buffer
+ * @param x Selected pixel x coordinate
+ * @param y Selected pixel y coordinate
+ * @param pixel_state Return pointer for pixel state
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_get_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t* pixel_state)
 {
     if (x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT) return SSD1306_INV_PARAM_ERR;
@@ -109,6 +165,16 @@ ssd1306_status_t ssd1306_get_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, 
     return SSD1306_NO_ERR;
 }
 
+/**
+ * @brief Draw line to buffer
+ * 
+ * @param cfg Pointer to structure with destination buffer
+ * @param x0 Start x coordinate
+ * @param y0 Start y coordinate
+ * @param x1 End x coordinate
+ * @param y1 End y coordinate
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_line(ssd1306_config_t* cfg, uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1)
 {
     /* source: https://zingl.github.io/bresenham.html */
@@ -130,6 +196,15 @@ ssd1306_status_t ssd1306_line(ssd1306_config_t* cfg, uint8_t x0, uint8_t y0, uin
     return SSD1306_NO_ERR;
 }
 
+/**
+ * @brief Draw horizontal line to buffer
+ * 
+ * @param cfg Pointer to structure with destination buffer
+ * @param x Start x coordinate
+ * @param y Start y coordinate
+ * @param length Length of the line
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_h_line(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t length)
 {
     if((SSD1306_WIDTH < (x+length)) || (SSD1306_HEIGHT < y)) return SSD1306_INV_PARAM_ERR;
@@ -140,6 +215,15 @@ ssd1306_status_t ssd1306_h_line(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uin
     return SSD1306_NO_ERR;
 }
 
+/**
+ * @brief Draw vertical line to buffer
+ * 
+ * @param cfg Pointer to structure with destination buffer
+ * @param x Start x coordinate
+ * @param y Start y coordinate
+ * @param length Length of the line
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_v_line(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t length)
 {
     if((SSD1306_HEIGHT < (y+length)) || (SSD1306_WIDTH < x)) return SSD1306_INV_PARAM_ERR;
@@ -150,12 +234,27 @@ ssd1306_status_t ssd1306_v_line(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uin
     return SSD1306_NO_ERR;
 }
 
+/**
+ * @brief Clear screen buffer
+ * 
+ * @param cfg Pointer to structure with destination buffer
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_clear_buff(ssd1306_config_t* cfg)
 {
     ssd1306_fill_buff(cfg, 0x00);
     return  SSD1306_NO_ERR;
 }
 
+/**
+ * @brief Write char to buffer
+ * 
+ * @param cfg Pointer to driver config with buffer
+ * @param x Topleft coordinate of character start
+ * @param y Topleft coordinate of character start
+ * @param input Character to put in buffer
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_write_char(ssd1306_config_t* cfg, uint8_t x, uint8_t y, unsigned char input)
 {
     if(((x + FONT_WIDTH) > SSD1306_WIDTH)||((y + FONT_HEIGTH) > SSD1306_HEIGHT)){
@@ -177,6 +276,15 @@ ssd1306_status_t ssd1306_write_char(ssd1306_config_t* cfg, uint8_t x, uint8_t y,
     return SSD1306_NO_ERR;
 }
 
+/**
+ * @brief Write string to buffer
+ * 
+ * @param cfg Pointer to driver config with buffer
+ * @param x Topleft coordinate of text start
+ * @param y Topleft coordinate of text start
+ * @param text String of text
+ * @return ssd1306_status_t 
+ */
 ssd1306_status_t ssd1306_write_string(ssd1306_config_t* cfg, uint8_t x, uint8_t y, unsigned char* text)
 {
     uint32_t iter=0;
