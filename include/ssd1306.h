@@ -50,7 +50,14 @@
 #define SSD1306_STREAM_DATA (0x40U)
 #define SSD1306_SINGLE_CMD (0x80U)
 
+#define SSD1306_NUM_OF_PAGES (SSD1306_HEIGHT / 8U)
+#define SSD1306_NUM_OF_COLUMNS (SSD1306_WIDTH)
+
 #define SSD1306_DATA_BUF_SIZE (SSD1306_WIDTH * SSD1306_HEIGHT / 8)
+//Full buffer size takes additional byte for control byte sent to SSD1306
+#define SSD1306_TX_BUF_SIZE (SSD1306_DATA_BUF_SIZE + 1U)
+
+typedef unsigned int(*i2c_tx_t)(uint8_t, uint8_t*, uint32_t);
 
 typedef enum 
 {
@@ -73,9 +80,9 @@ typedef enum
 typedef struct
 {
     uint8_t address;
-    uint8_t tx_buffer[1U + SSD1306_DATA_BUF_SIZE];
+    uint8_t tx_buffer[SSD1306_TX_BUF_SIZE];
     uint8_t* screen_data_buffer;
-    unsigned int(*i2c_tx_handler)(uint8_t, uint8_t*, uint32_t);
+    i2c_tx_t i2c_tx_handler;
 } ssd1306_config_t;
 
 /* Public functions */

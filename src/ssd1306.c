@@ -24,13 +24,13 @@ static uint8_t ssd1306_cfg_cmds[] = {
 /* Private functions */
 static ssd1306_status_t ssd1306_set_mem_addr_mode(ssd1306_config_t* cfg, ssd1306_addr_mode_t mode, uint8_t col_start, uint8_t col_stop, uint8_t page_start, uint8_t page_stop);
 
-/* Public functions */
-ssd1306_status_t ssd1306_init(ssd1306_config_t* cfg, unsigned int (*i2c_f)(uint8_t, uint8_t*, uint32_t)) {
+ssd1306_status_t ssd1306_init(ssd1306_config_t* cfg, i2c_tx_t tx_handler) 
+{
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
 
     cfg->address = SSD1306_ADDR;
     cfg->screen_data_buffer = &cfg->tx_buffer[1U];
-    cfg->i2c_tx_handler = i2c_f;
+    cfg->i2c_tx_handler = tx_handler;
 
     ret_val = cfg->i2c_tx_handler(cfg->address, ssd1306_cfg_cmds, sizeof(ssd1306_cfg_cmds)/sizeof(ssd1306_cfg_cmds[0]));
     if(ret_val != sizeof(ssd1306_cfg_cmds)/sizeof(ssd1306_cfg_cmds[0])) {
@@ -38,7 +38,7 @@ ssd1306_status_t ssd1306_init(ssd1306_config_t* cfg, unsigned int (*i2c_f)(uint8
     }
 
     //Set horizontal mode for full screen
-    ret_val = ssd1306_set_mem_addr_mode(cfg, ADDR_MODE_HORIZONTAL, 0, SSD1306_WIDTH-1, 0, (SSD1306_HEIGHT/8)-1);
+    ret_val = ssd1306_set_mem_addr_mode(cfg, ADDR_MODE_HORIZONTAL, 0, (SSD1306_NUM_OF_COLUMNS-1U), 0, (SSD1306_NUM_OF_PAGES-1U));
     if (ret_val != SSD1306_NO_ERR) {
         return ret_val;
     }
@@ -51,7 +51,7 @@ ssd1306_status_t ssd1306_update(ssd1306_config_t* cfg)
 {
     ssd1306_status_t ret_val = SSD1306_NOT_INITIALIZED_ERR;
     cfg->tx_buffer[0] = SSD1306_STREAM_DATA;
-    ret_val = cfg->i2c_tx_handler(cfg->address, cfg->tx_buffer, (1+SSD1306_DATA_BUF_SIZE));
+    ret_val = cfg->i2c_tx_handler(cfg->address, cfg->tx_buffer, SSD1306_TX_BUF_SIZE);
     return ret_val;
 }
 
@@ -112,12 +112,13 @@ ssd1306_status_t ssd1306_get_pixel(ssd1306_config_t* cfg, uint8_t x, uint8_t y, 
 ssd1306_status_t ssd1306_line(ssd1306_config_t* cfg, uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1)
 {
     /* source: https://zingl.github.io/bresenham.html */
-    int dx = abs((int)x1-(int)x0);
-    int sx = (x0<x1) ? 1: -1;
-    int dy = -abs((int)y1-(int)y0);
-    int sy = (y0<y1) ? 1: -1;
-    int err = dx + dy;
-    int e2;
+    int dx, sx, dy, sy, err, e2;
+
+    dx = abs((int)x1-(int)x0);
+    sx = (x0<x1) ? 1: -1;
+    dy = -abs((int)y1-(int)y0);
+    sy = (y0<y1) ? 1: -1;
+    err = dx + dy;
 
     while (true) {
         ssd1306_set_pixel(cfg, x0, y0, true);
@@ -126,6 +127,7 @@ ssd1306_status_t ssd1306_line(ssd1306_config_t* cfg, uint8_t x0, uint8_t y0, uin
         if (e2 >= dy) { err += dy; x0 += sx; } /* e_xy+e_x > 0 */
         if (e2 <= dx) { err += dx; y0 += sy; } /* e_xy+e_y < 0 */
     }
+    return SSD1306_NO_ERR;
 }
 
 ssd1306_status_t ssd1306_h_line(ssd1306_config_t* cfg, uint8_t x, uint8_t y, uint8_t length)
